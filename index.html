@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masjid Besar Sabilal Muhtadin Wates — TV Display 4-HDMI (v7)</title>
+  <style>
+    :root {
+      --bg: #071318;
+      --surface: #0f2027;
+      --surface-2: #162e38;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f7f8;
+      --muted: #a6bcc6;
+      --accent: #d4af37;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --overlay-alpha: 0.62;
+      --bg-blur: 0px;
+      --tv-bg-image: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* ================= LOGIN SCREEN (HDMI 1) ================= */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #050d12;
+      z-index: 999;
+      padding: 20px;
+      overflow: hidden;
+    }
+    /* Dedicated Base64 SVG / Custom Photo Layer at z-index: 0 */
+    #login-bg-img {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* Balanced semi-transparent dark radial overlay at z-index: 1 */
+    .login-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(
+        circle at 50% 52%,
+        rgba(5, 13, 18, 0.28) 0%,
+        rgba(4, 10, 15, 0.56) 55%,
+        rgba(2, 6, 10, 0.82) 100%
+      );
+      pointer-events: none;
+    }
+    /* Login Card at z-index: 2 */
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(10, 22, 28, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(8px);
+    }
+    .login-brand { text-align: center; margin-bottom: 20px; }
+    .login-brand h1 { font-size: 1.25rem; color: var(--accent); margin-bottom: 4px; line-height: 1.3; }
+    .login-brand p { font-size: 0.84rem; color: var(--muted); }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: rgba(6, 16, 20, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-primary { background: var(--accent); color: #091317; border-color: var(--accent); }
+    .btn-success { background: var(--accent-2); color: #041510; border-color: var(--accent-2); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-block { width: 100%; padding: 11px; }
+    .btn-ghost { background: transparent; border-color: rgba(212, 175, 55, 0.35); color: var(--accent); font-size: 0.78rem; padding: 6px 10px; }
+
+    .login-hint { margin-top: 12px; font-size: 0.76rem; color: var(--muted); text-align: center; line-height: 1.4; }
+    .login-error {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+    .login-bg-tools {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* ================= CONTROL DECK (HDMI 1) ================= */
+    #control-deck { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #09171d;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-title h2 { font-size: 1.05rem; color: var(--accent); }
+    .topbar-title span { font-size: 0.76rem; color: var(--muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .deck-body { display: grid; grid-template-columns: 370px 1fr; flex: 1; min-height: 0; }
+    @media (max-width: 1024px) { .deck-body { grid-template-columns: 1fr; } }
+
+    .sidebar {
+      background: #0b1b22;
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 64px);
+    }
+    @media (max-width: 1024px) { .sidebar { max-height: none; border-right: none; border-bottom: 1px solid var(--border); } }
+
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #091317; border-color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .badge-auto {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .preview-pane {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #060f13;
+      overflow-y: auto;
+    }
+    .preview-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .preview-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    /* ================= TV DISPLAY STAGE ================= */
+    .tv-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.2% 3%;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .tv-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-image: var(--tv-bg-image);
+      background-size: cover;
+      background-position: center;
+      filter: blur(var(--bg-blur));
+      transform: scale(1.03);
+      z-index: 0;
+    }
+    .tv-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 13, 18, var(--overlay-alpha));
+      z-index: 1;
+    }
+    .tv-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 1.4%;
+    }
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 1.1%;
+    }
+    .tv-mosque h1 { font-size: clamp(0.95rem, 2.35vw, 2.55rem); color: var(--accent); letter-spacing: 0.3px; }
+    .tv-mosque p { font-size: clamp(0.62rem, 1vw, 1.12rem); color: var(--muted); }
+    .tv-clock-box { text-align: right; }
+    .tv-clock { font-size: clamp(1.3rem, 3.5vw, 3.9rem); font-weight: 800; line-height: 1; color: var(--text); }
+    .tv-date { font-size: clamp(0.58rem, 0.92vw, 1.02rem); color: var(--accent); margin-top: 4px; }
+
+    .tv-middle {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2%;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .tv-slide-box {
+      background: rgba(15, 32, 39, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 4%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tv-slide-tag {
+      font-size: clamp(0.52rem, 0.82vw, 0.88rem);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .tv-slide-title { font-size: clamp(0.9rem, 1.9vw, 2.05rem); color: var(--accent); margin-bottom: 8px; }
+    .tv-slide-body { font-size: clamp(0.66rem, 1.2vw, 1.3rem); line-height: 1.45; color: var(--text); }
+
+    .tv-next-box {
+      background: rgba(15, 32, 39, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 14px;
+      padding: 4%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    .tv-next-label { font-size: clamp(0.58rem, 0.9vw, 0.98rem); color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
+    .tv-next-name { font-size: clamp(1.05rem, 2.3vw, 2.4rem); color: var(--accent); font-weight: 800; margin: 4px 0; }
+    .tv-next-countdown { font-size: clamp(1.25rem, 2.9vw, 3.1rem); font-weight: 800; color: var(--accent-2); }
+    .tv-custom-timer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: clamp(0.62rem, 0.95vw, 1.02rem);
+      color: var(--text);
+    }
+
+    .tv-prayers { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.9%; }
+    .prayer-card {
+      background: rgba(15, 32, 39, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9% 4%;
+      text-align: center;
+    }
+    .prayer-card.active { background: var(--accent); color: #081317; border-color: var(--accent); }
+    .prayer-name { font-size: clamp(0.48rem, 0.78vw, 0.88rem); text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.88; font-weight: 700; }
+    .prayer-time { font-size: clamp(0.7rem, 1.4vw, 1.6rem); font-weight: 800; margin-top: 4px; }
+
+    .tv-ticker {
+      background: rgba(8, 19, 24, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 8px;
+      padding: 0.6% 1.4%;
+      font-size: clamp(0.58rem, 0.96vw, 1.05rem);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tv-ticker span { display: inline-block; padding-left: 100%; animation: marquee 24s linear infinite; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .tv-state-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(4, 10, 14, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5%;
+    }
+    .tv-state-overlay h2 { font-size: clamp(1.5rem, 4.4vw, 4.8rem); color: var(--accent); margin-bottom: 12px; }
+    .tv-state-overlay p { font-size: clamp(0.88rem, 1.75vw, 1.95rem); color: var(--text); }
+    .tv-state-overlay .state-timer { font-size: clamp(2.1rem, 5.8vw, 6.2rem); font-weight: 800; color: var(--accent-2); margin-top: 16px; }
+
+    body.mode-tv #login-screen,
+    body.mode-tv #control-deck { display: none !important; }
+    #tv-fullscreen { width: 100vw; height: 100vh; }
+
+    /* Non-blocking Toast Box (replaces alert/confirm) */
+    #toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 2000;
+      background: #0f2027;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+    #toast-box.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast-box"></div>
+
+  <!-- ================= LOGIN SCREEN (HDMI 1 ONLY) ================= -->
+  <div id="login-screen" class="hidden">
+    <img id="login-bg-img" alt="Latar Belakang Masjidil Haram" />
+    <div class="login-bg-overlay"></div>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <h1 id="login-mosque-name">Masjid Besar Sabilal Muhtadin Wates</h1>
+        <p>Panel Kontrol Display TV Masjid (4-HDMI v7)</p>
+      </div>
+      <div id="login-error" class="login-error hidden">Username atau password salah.</div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-user">Username</label>
+          <input type="text" id="login-user" autocomplete="off" placeholder="admin" required />
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" placeholder="admin" required />
+        </div>
+        <div class="toggle-row" style="margin-bottom:16px;">
+          <label style="margin:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="login-remember" checked /> Ingat sesi di PC ini
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk ke Panel Kontrol</button>
+      </form>
+
+      <div class="login-bg-tools">
+        <div style="display:flex;justify-content:center;">
+          <button type="button" class="btn btn-ghost" onclick="toggleLoginBgPanel()">Ubah Foto Latar Login</button>
+        </div>
+        <div id="login-bg-panel" class="hidden" style="margin-top:10px;">
+          <div class="field">
+            <label>Upload Foto Masjidil Haram / Lokal</label>
+            <input type="file" id="login-bg-file-inline" accept="image/*" />
+          </div>
+          <div class="field">
+            <label>Atau URL Gambar Latar Login</label>
+            <input type="text" id="login-bg-url-inline" placeholder="https://..." />
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn-primary" onclick="applyLoginBgUrlInline()">Pasang URL</button>
+            <button type="button" class="btn btn-danger" onclick="resetLoginBg()">Default SVG</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="login-hint">Default lokal: <b>admin</b> / <b>admin</b> • Layar TV (<code>?view=tv1/tv2/tv3</code>) tetap berjalan otomatis tanpa login.</p>
+    </div>
+  </div>
+
+  <!-- ================= CONTROL DECK (HDMI 1) ================= -->
+  <div id="control-deck" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="top-mosque-name">Masjid Besar Sabilal Muhtadin Wates</h2>
+        <span>Control Deck HDMI 1 • Offline-First Sync v7</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" onclick="openTvWindow('tv1')">Buka TV 1 (HDMI 2)</button>
+        <button class="btn" onclick="openTvWindow('tv2')">Buka TV 2 (HDMI 3)</button>
+        <button class="btn" onclick="openTvWindow('tv3')">Buka TV 3 (HDMI 4)</button>
+        <button class="btn btn-danger" onclick="logoutAdmin()">Keluar</button>
+      </div>
+    </header>
+
+    <div class="deck-body">
+      <aside class="sidebar">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="jadwal">Jadwal & Auto</button>
+          <button class="tab-btn" data-tab="wilayah">Wilayah & Waktu</button>
+          <button class="tab-btn" data-tab="konten">Konten & Timer</button>
+          <button class="tab-btn" data-tab="tema">Tema & Foto</button>
+        </div>
+
+        <!-- TAB 1: JADWAL & AUTO -->
+        <div class="panel active" id="tab-jadwal">
+          <div class="card">
+            <h3>Override Mode Ibadah</h3>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              <button class="btn btn-success" onclick="setMode('NORMAL')">Normal</button>
+              <button class="btn" onclick="setMode('PRE_ADZAN')">Pre-Adzan</button>
+              <button class="btn btn-primary" onclick="setMode('ADZAN')">Adzan</button>
+              <button class="btn" onclick="setMode('IQOMAH')">Iqomah</button>
+              <button class="btn btn-danger" style="grid-column:span 2;" onclick="setMode('SHOLAT_SILENT')">Sholat (Hening)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>
+              Auto-Calculate dari Adzan
+              <span class="badge-auto" id="auto-status-badge">ON</span>
+            </h3>
+            <div class="toggle-row">
+              <span>Hitung otomatis Imsak, Syuruq & Dhuha</span>
+              <input type="checkbox" id="cfg-auto-calc" checked onchange="toggleAutoCalc()" />
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Subuh</label><input type="time" id="t-subuh" /></div>
+              <div class="field"><label>Dzuhur</label><input type="time" id="t-dzuhur" /></div>
+              <div class="field"><label>Ashar</label><input type="time" id="t-ashar" /></div>
+              <div class="field"><label>Maghrib</label><input type="time" id="t-maghrib" /></div>
+              <div class="field"><label>Isya</label><input type="time" id="t-isya" /></div>
+              <div class="field"><label>Imsak (Auto/Manual)</label><input type="time" id="t-imsak" /></div>
+              <div class="field"><label>Syuruq (Auto/Manual)</label><input type="time" id="t-syuruq" /></div>
+              <div class="field"><label>Dhuha (Auto/Manual)</label><input type="time" id="t-dhuha" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Offset Imsak (mnt)</label><input type="number" id="off-imsak" value="-10" /></div>
+              <div class="field"><label>Offset Syuruq (+mnt)</label><input type="number" id="off-syuruq" value="80" /></div>
+              <div class="field"><label>Offset Dhuha (+Syuruq)</label><input type="number" id="off-dhuha" value="25" /></div>
+              <div class="field"><label>Jeda Iqomah (mnt)</label><input type="number" id="dur-iqomah" value="10" /></div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="saveFromForm()">Simpan & Sinkronkan TV</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: WILAYAH & WAKTU -->
+        <div class="panel" id="tab-wilayah">
+          <div class="card">
+            <h3>Sinkronisasi Kode Pos & Wilayah</h3>
+            <div class="field">
+              <label>Pilih Wilayah Cepat</label>
+              <select id="region-preset" onchange="applyRegionPreset()">
+                <option value="">-- Pilih Kota / Kecamatan --</option>
+                <option value="wates">Wates / Kulon Progo (55611)</option>
+                <option value="malang">Poncokusumo / Malang (65157)</option>
+                <option value="kediri">Wates / Kediri (64174)</option>
+                <option value="surabaya">Surabaya (60111)</option>
+                <option value="jakarta">Jakarta Pusat (10110)</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Kode Pos</label><input type="text" id="cfg-postal" placeholder="55611" /></div>
+              <div class="field">
+                <label>Zona Waktu</label>
+                <select id="cfg-tz">
+                  <option value="7">WIB (UTC+7)</option>
+                  <option value="8">WITA (UTC+8)</option>
+                  <option value="9">WIT (UTC+9)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Latitude</label><input type="number" step="0.0001" id="cfg-lat" /></div>
+              <div class="field"><label>Longitude</label><input type="number" step="0.0001" id="cfg-lon" /></div>
+            </div>
+            <div class="field">
+              <label>Koreksi Hijriah (hari)</label>
+              <input type="number" id="cfg-hijri-offset" value="0" />
+            </div>
+            <button class="btn btn-success btn-block" onclick="calculateByCoords()">Hitung & Terapkan Jadwal Wilayah</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: KONTEN & TIMER -->
+        <div class="panel" id="tab-konten">
+          <div class="card">
+            <h3>Identitas Masjid</h3>
+            <div class="field"><label>Nama Masjid</label><input type="text" id="cfg-name" /></div>
+            <div class="field"><label>Alamat / Subjudul</label><input type="text" id="cfg-address" /></div>
+            <div class="field"><label>Running Text Bawah</label><textarea id="cfg-ticker" rows="2"></textarea></div>
+          </div>
+
+          <div class="card">
+            <h3>Custom Timer / Event Bebas</h3>
+            <div class="field"><label>Nama Event</label><input type="text" id="cfg-timer-title" placeholder="Kajian Rutin Ahad Pagi" /></div>
+            <div class="field"><label>Target Tanggal & Jam</label><input type="datetime-local" id="cfg-timer-target" /></div>
+          </div>
+
+          <div class="card">
+            <h3>Slide Informasi Utama</h3>
+            <div class="field"><label>Label Atas</label><input type="text" id="cfg-slide-tag" placeholder="PENGUMUMAN" /></div>
+            <div class="field"><label>Judul Slide</label><input type="text" id="cfg-slide-title" /></div>
+            <div class="field"><label>Isi Slide</label><textarea id="cfg-slide-body" rows="3"></textarea></div>
+            <button class="btn btn-primary btn-block" onclick="saveFromForm()">Simpan Konten</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: TEMA & FOTO -->
+        <div class="panel" id="tab-tema">
+          <div class="card">
+            <h3>Preset & Warna Custom</h3>
+            <div class="row-2" style="margin-bottom:10px;">
+              <button class="btn" onclick="applyPreset('emerald')">Emerald Gold</button>
+              <button class="btn" onclick="applyPreset('midnight')">Midnight Blue</button>
+              <button class="btn" onclick="applyPreset('dark')">Minimal Dark</button>
+              <button class="btn" onclick="applyPreset('sand')">Warm Sand</button>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Warna Latar</label><input type="color" id="col-bg" /></div>
+              <div class="field"><label>Aksen Utama</label><input type="color" id="col-accent" /></div>
+              <div class="field"><label>Aksen Kedua</label><input type="color" id="col-accent2" /></div>
+              <div class="field"><label>Warna Teks</label><input type="color" id="col-text" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Background Foto TV</h3>
+            <div class="field"><label>Upload Foto Lokal</label><input type="file" id="bg-file" accept="image/*" /></div>
+            <div class="field"><label>Atau URL Gambar</label><input type="text" id="bg-url" placeholder="https://..." /></div>
+            <div class="field"><label>Overlay Gelap (<span id="lbl-alpha">62</span>%)</label><input type="range" id="bg-alpha" min="0" max="90" value="62" /></div>
+            <div class="field"><label>Blur Latar (<span id="lbl-blur">0</span>px)</label><input type="range" id="bg-blur" min="0" max="16" value="0" /></div>
+            <div class="row-2">
+              <button class="btn btn-primary" onclick="saveFromForm()">Terapkan Tema</button>
+              <button class="btn btn-danger" onclick="clearBgPhoto()">Hapus Foto</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Background Halaman Login</h3>
+            <div class="field"><label>Upload Foto Login</label><input type="file" id="login-bg-file" accept="image/*" /></div>
+            <div class="field"><label>Atau URL Foto Login</label><input type="text" id="login-bg-url" placeholder="https://..." /></div>
+            <div class="row-2">
+              <button class="btn btn-primary" onclick="saveFromForm()">Simpan Login BG</button>
+              <button class="btn btn-danger" onclick="resetLoginBg()">Default SVG</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Backup & Reset</h3>
+            <div class="row-2">
+              <button class="btn" onclick="exportConfig()">Export JSON</button>
+              <button class="btn btn-danger" onclick="resetDefault()">Reset Default</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="preview-pane">
+        <div class="preview-toolbar">
+          <div style="font-size:0.86rem;color:var(--muted);">Live Preview 16:9 • Status Mode: <b id="lbl-mode" style="color:var(--accent);">NORMAL</b></div>
+          <div style="font-size:0.8rem;color:var(--accent-2);" id="lbl-sync-info">Tersinkronisasi Lokal (v7)</div>
+        </div>
+        <div class="preview-frame" id="preview-mount"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= TV FULLSCREEN STAGE (HDMI 2, 3, 4) ================= -->
+  <div id="tv-fullscreen" class="hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'masjid_tv_config_v7';
+    const SESSION_KEY = 'masjid_tv_admin_logged_in_v7';
+    const CHANNEL_NAME = 'masjid_tv_sync_v7';
+
+    // Safe in-memory storage fallback
+    const memStore = {};
+    function safeGet(key) {
+      try { return window.localStorage.getItem(key); } catch (_) { return memStore[key] || null; }
+    }
+    function safeSet(key, val) {
+      memStore[key] = val;
+      try { window.localStorage.setItem(key, val); } catch (_) {}
+    }
+    function safeRemove(key) {
+      delete memStore[key];
+      try { window.localStorage.removeItem(key); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.remove('show'), 2500);
+    }
+
+    // Properly Base64-encoded SVG illustration of Masjidil Haram (offline-safe & guaranteed to render)
+    const MASJIDIL_HARAM_RAW_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040b14"/>
+      <stop offset="45%" stop-color="#0b1f33"/>
+      <stop offset="78%" stop-color="#173836"/>
+      <stop offset="100%" stop-color="#2a2417"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="50%" cy="62%" r="45%">
+      <stop offset="0%" stop-color="#f7d774" stop-opacity="0.65"/>
+      <stop offset="35%" stop-color="#d4af37" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="82%" cy="18%" r="12%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.9"/>
+      <stop offset="30%" stop-color="#d4af37" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Night Sky & Ambient Golden Glow -->
+  <rect width="1600" height="900" fill="url(#skyGrad)"/>
+  <rect width="1600" height="900" fill="url(#goldGlow)"/>
+  <rect width="1600" height="900" fill="url(#moonGlow)"/>
+
+  <!-- Stars -->
+  <g fill="#fff8dc" opacity="0.75">
+    <circle cx="140" cy="110" r="2"/><circle cx="280" cy="70" r="1.5"/><circle cx="430" cy="150" r="2"/>
+    <circle cx="620" cy="95" r="1.5"/><circle cx="790" cy="60" r="2.2"/><circle cx="960" cy="130" r="1.6"/>
+    <circle cx="1140" cy="85" r="2"/><circle cx="1450" cy="140" r="1.8"/><circle cx="510" cy="210" r="1.4"/>
+    <circle cx="1060" cy="215" r="1.5"/><circle cx="340" cy="220" r="1.2"/><circle cx="1220" cy="240" r="1.4"/>
+  </g>
+
+  <!-- Crescent Moon -->
+  <circle cx="1312" cy="162" r="28" fill="#fef3c7"/>
+  <circle cx="1323" cy="154" r="25" fill="#081726"/>
+
+  <!-- Outer Minarets -->
+  <g fill="#0c1821" stroke="#d4af37" stroke-opacity="0.65" stroke-width="2">
+    <rect x="145" y="190" width="46" height="490"/>
+    <polygon points="145,190 168,95 191,190"/>
+    <rect x="135" y="290" width="66" height="14" rx="4" fill="#d4af37"/>
+    <rect x="135" y="420" width="66" height="14" rx="4" fill="#d4af37"/>
+
+    <rect x="1409" y="190" width="46" height="490"/>
+    <polygon points="1409,190 1432,95 1455,190"/>
+    <rect x="1399" y="290" width="66" height="14" rx="4" fill="#d4af37"/>
+    <rect x="1399" y="420" width="66" height="14" rx="4" fill="#d4af37"/>
+
+    <!-- Inner Minarets -->
+    <rect x="360" y="260" width="36" height="400"/>
+    <polygon points="360,260 378,185 396,260"/>
+    <rect x="352" y="340" width="52" height="10" rx="3" fill="#d4af37"/>
+
+    <rect x="1204" y="260" width="36" height="400"/>
+    <polygon points="1204,260 1222,185 1240,260"/>
+    <rect x="1196" y="340" width="52" height="10" rx="3" fill="#d4af37"/>
+  </g>
+
+  <!-- Main Masjidil Haram Arcade & Arches -->
+  <g fill="#0e1e26" stroke="#d4af37" stroke-opacity="0.55" stroke-width="2">
+    <rect x="210" y="445" width="1180" height="235" rx="6"/>
+  </g>
+  <g fill="#f5d77f" opacity="0.28">
+    <path d="M260,680 L260,550 Q310,495 360,550 L360,680 Z"/>
+    <path d="M390,680 L390,550 Q440,495 490,550 L490,680 Z"/>
+    <path d="M520,680 L520,550 Q570,495 620,550 L620,680 Z"/>
+    <path d="M980,680 L980,550 Q1030,495 1080,550 L1080,680 Z"/>
+    <path d="M1110,680 L1110,550 Q1160,495 1210,550 L1210,680 Z"/>
+    <path d="M1240,680 L1240,550 Q1290,495 1340,550 L1340,680 Z"/>
+  </g>
+
+  <!-- Marble Courtyard Floor -->
+  <rect x="0" y="670" width="1600" height="230" fill="#10181d"/>
+  <ellipse cx="800" cy="705" rx="520" ry="42" fill="#d4af37" opacity="0.16"/>
+
+  <!-- Kaaba Silhouette with Golden Kiswah Band -->
+  <g transform="translate(690, 445)">
+    <rect x="0" y="0" width="220" height="235" fill="#090b0d" stroke="#d4af37" stroke-width="4"/>
+    <rect x="0" y="42" width="220" height="24" fill="#d4af37"/>
+    <rect x="0" y="48" width="220" height="12" fill="#8f6f18" opacity="0.45"/>
+    <rect x="135" y="120" width="42" height="72" fill="#b89228" stroke="#f7e29a" stroke-width="2"/>
+  </g>
+</svg>`.trim();
+
+    function makeBase64Svg(svgStr) {
+      try {
+        return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+      } catch (_) {
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgStr);
+      }
+    }
+    const MASJIDIL_HARAM_B64 = makeBase64Svg(MASJIDIL_HARAM_RAW_SVG);
+
+    const DEFAULT_CONFIG = {
+      name: 'Masjid Besar Sabilal Muhtadin Wates',
+      address: 'Wates • Informasi & Jadwal Sholat Digital',
+      postal: '55611',
+      lat: -7.8569,
+      lon: 110.1592,
+      tz: 7,
+      hijriOffset: 0,
+      autoCalc: true,
+      offsets: { imsak: -10, syuruq: 80, dhuha: 25 },
+      iqomahMinutes: 10,
+      times: {
+        imsak: '04:00',
+        subuh: '04:10',
+        syuruq: '05:30',
+        dhuha: '05:55',
+        dzuhur: '11:45',
+        ashar: '15:08',
+        maghrib: '17:58',
+        isya: '19:11'
+      },
+      mode: 'NORMAL',
+      slide: {
+        tag: 'PENGUMUMAN',
+        title: 'Selamat Datang di Masjid Besar Sabilal Muhtadin Wates',
+        body: 'Mohon menonaktifkan atau menyetel senyap telepon genggam saat memasuki ruang sholat. Luruskan dan rapatkan shaf.'
+      },
+      ticker: 'Selamat datang di Masjid Besar Sabilal Muhtadin Wates • Luruskan dan rapatkan shaf • Jagalah kebersihan dan kekhusyukan ibadah.',
+      customTimer: { title: 'Kajian Rutin Ahad Pagi', target: '' },
+      loginBgImage: '',
+      theme: { bg: '#071318', accent: '#d4af37', accent2: '#10b981', text: '#f3f7f8', bgImage: '', alpha: 62, blur: 0 }
+    };
+
+    const PRESET_REGIONS = {
+      wates: { postal: '55611', lat: -7.8569, lon: 110.1592, tz: 7 },
+      malang: { postal: '65157', lat: -8.0372, lon: 112.7126, tz: 7 },
+      kediri: { postal: '64174', lat: -7.9022, lon: 112.0942, tz: 7 },
+      surabaya: { postal: '60111', lat: -7.2575, lon: 112.7521, tz: 7 },
+      jakarta: { postal: '10110', lat: -6.1754, lon: 106.8272, tz: 7 }
+    };
+
+    const PRESET_THEMES = {
+      emerald: { bg: '#071318', accent: '#d4af37', accent2: '#10b981', text: '#f3f7f8' },
+      midnight: { bg: '#060c1f', accent: '#60a5fa', accent2: '#38bdf8', text: '#f1f5f9' },
+      dark: { bg: '#0d0d0f', accent: '#f59e0b', accent2: '#22c55e', text: '#fafafa' },
+      sand: { bg: '#1c1510', accent: '#e0a96d', accent2: '#84cc16', text: '#fef3c7' }
+    };
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    let config = loadConfig();
+    let bc = null;
+    try { bc = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+    if (bc) {
+      bc.onmessage = (e) => {
+        if (e.data && e.data.type === 'CONFIG_UPDATE') {
+          config = e.data.payload;
+          applyThemeVars();
+          applyLoginBackground();
+          renderStage();
+        }
+      };
+    }
+
+    function loadConfig() {
+      try {
+        const raw = safeGet(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          ...clone(DEFAULT_CONFIG),
+          ...parsed,
+          offsets: { ...DEFAULT_CONFIG.offsets, ...(parsed.offsets || {}) },
+          times: { ...DEFAULT_CONFIG.times, ...(parsed.times || {}) },
+          slide: { ...DEFAULT_CONFIG.slide, ...(parsed.slide || {}) },
+          customTimer: { ...DEFAULT_CONFIG.customTimer, ...(parsed.customTimer || {}) },
+          theme: { ...DEFAULT_CONFIG.theme, ...(parsed.theme || {}) }
+        };
+      } catch (_) {
+        return clone(DEFAULT_CONFIG);
+      }
+    }
+
+    function persistConfig() {
+      safeSet(STORAGE_KEY, JSON.stringify(config));
+      try { if (bc) bc.postMessage({ type: 'CONFIG_UPDATE', payload: config }); } catch (_) {}
+    }
+
+    function addMinutes(timeStr, delta) {
+      if (!timeStr || !timeStr.includes(':')) return '00:00';
+      const [h, m] = timeStr.split(':').map(Number);
+      const total = ((h * 60 + m + delta) % 1440 + 1440) % 1440;
+      return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    }
+
+    function recalcAutoTimes() {
+      if (!config.autoCalc) return;
+      config.times.imsak = addMinutes(config.times.subuh, Number(config.offsets.imsak || -10));
+      config.times.syuruq = addMinutes(config.times.subuh, Number(config.offsets.syuruq || 80));
+      config.times.dhuha = addMinutes(config.times.syuruq, Number(config.offsets.dhuha || 25));
+    }
+
+    function applyThemeVars() {
+      const r = document.documentElement.style;
+      r.setProperty('--bg', config.theme.bg);
+      r.setProperty('--accent', config.theme.accent);
+      r.setProperty('--accent-2', config.theme.accent2);
+      r.setProperty('--text', config.theme.text);
+      r.setProperty('--overlay-alpha', (config.theme.alpha / 100).toFixed(2));
+      r.setProperty('--bg-blur', config.theme.blur + 'px');
+      r.setProperty('--tv-bg-image', config.theme.bgImage ? `url("${config.theme.bgImage}")` : 'none');
+    }
+
+    function applyLoginBackground() {
+      const img = document.getElementById('login-bg-img');
+      if (!img) return;
+      img.src = config.loginBgImage ? config.loginBgImage : MASJIDIL_HARAM_B64;
+      img.onerror = () => { img.src = MASJIDIL_HARAM_B64; };
+    }
+
+    function toggleLoginBgPanel() {
+      document.getElementById('login-bg-panel').classList.toggle('hidden');
+    }
+
+    function applyLoginBgUrlInline() {
+      const val = document.getElementById('login-bg-url-inline').value.trim();
+      if (!val) { showToast('Masukkan URL gambar terlebih dahulu'); return; }
+      config.loginBgImage = val;
+      applyLoginBackground();
+      persistConfig();
+      showToast('Foto latar login diperbarui');
+    }
+
+    function resetLoginBg() {
+      config.loginBgImage = '';
+      const u1 = document.getElementById('login-bg-url-inline');
+      const u2 = document.getElementById('login-bg-url');
+      if (u1) u1.value = '';
+      if (u2) u2.value = '';
+      applyLoginBackground();
+      persistConfig();
+      showToast('Latar login kembali ke Masjidil Haram SVG');
+    }
+
+    function getStageHTML() {
+      const now = new Date();
+      const clock = now.toLocaleTimeString('id-ID', { hour12: false });
+      const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const hijriDate = new Date(now.getTime() + (config.hijriOffset || 0) * 86400000);
+      let hijriStr = '';
+      try { hijriStr = new Intl.DateTimeFormat('id-ID-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(hijriDate); } catch (_) {}
+
+      const order = [
+        ['imsak', 'Imsak'], ['subuh', 'Subuh'], ['syuruq', 'Syuruq'], ['dhuha', 'Dhuha'],
+        ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']
+      ];
+
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const mainPrayers = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+      let nextKey = 'subuh', minDiff = 9999;
+      for (const k of mainPrayers) {
+        const [ph, pm] = (config.times[k] || '00:00').split(':').map(Number);
+        let diff = (ph * 60 + pm) - nowMin;
+        if (diff <= 0) diff += 1440;
+        if (diff < minDiff) { minDiff = diff; nextKey = k; }
+      }
+      const nextH = String(Math.floor(minDiff / 60)).padStart(2, '0');
+      const nextM = String(minDiff % 60).padStart(2, '0');
+      const nextS = String(59 - now.getSeconds()).padStart(2, '0');
+
+      let customTimerHtml = '';
+      if (config.customTimer && config.customTimer.target) {
+        const diffMs = new Date(config.customTimer.target) - now;
+        if (diffMs > 0) {
+          const d = Math.floor(diffMs / 86400000);
+          const h = Math.floor((diffMs % 86400000) / 3600000);
+          const m = Math.floor((diffMs % 3600000) / 60000);
+          customTimerHtml = `<div class="tv-custom-timer"><b>${config.customTimer.title || 'Event'}</b> • ${d}h ${h}j ${m}m lagi</div>`;
+        }
+      }
+
+      const modeMap = {
+        PRE_ADZAN: ['SEGERA ADZAN', 'Mari bersiap menuju masjid & mengambil wudhu', nextKey.toUpperCase()],
+        ADZAN: ['WAKTU ADZAN TELAH TIBA', 'Mari dengarkan dan jawab seruan adzan', config.times[nextKey] || ''],
+        IQOMAH: ['MENUJU IQOMAH', 'Luruskan & rapatkan shaf sholat', `${config.iqomahMinutes}:00`],
+        SHOLAT_SILENT: ['SHOLAT BERJAMAAH', 'Mohon nonaktifkan / senyapkan HP Anda', 'KHUSYUK']
+      };
+
+      const overlayHtml = config.mode !== 'NORMAL' && modeMap[config.mode] ? `
+        <div class="tv-state-overlay">
+          <h2>${modeMap[config.mode][0]}</h2>
+          <p>${modeMap[config.mode][1]}</p>
+          <div class="state-timer tabular">${modeMap[config.mode][2]}</div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="tv-stage">
+          <div class="tv-bg-layer"></div>
+          <div class="tv-bg-overlay"></div>
+          <div class="tv-content">
+            <div class="tv-header">
+              <div class="tv-mosque">
+                <h1>${config.name}</h1>
+                <p>${config.address}</p>
+              </div>
+              <div class="tv-clock-box">
+                <div class="tv-clock tabular">${clock}</div>
+                <div class="tv-date">${dateStr}${hijriStr ? ' • ' + hijriStr : ''}</div>
+              </div>
+            </div>
+            <div class="tv-middle">
+              <div class="tv-slide-box">
+                <div class="tv-slide-tag">${config.slide.tag}</div>
+                <div class="tv-slide-title">${config.slide.title}</div>
+                <div class="tv-slide-body">${config.slide.body}</div>
+              </div>
+              <div class="tv-next-box">
+                <div class="tv-next-label">Menuju Waktu</div>
+                <div class="tv-next-name">${nextKey.toUpperCase()}</div>
+                <div class="tv-next-countdown tabular">-${nextH}:${nextM}:${nextS}</div>
+                ${customTimerHtml}
+              </div>
+            </div>
+            <div class="tv-prayers">
+              ${order.map(([k, label]) => `
+                <div class="prayer-card ${k === nextKey ? 'active' : ''}">
+                  <div class="prayer-name">${label}</div>
+                  <div class="prayer-time tabular">${config.times[k] || '--:--'}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="tv-ticker"><span>${config.ticker}</span></div>
+          </div>
+          ${overlayHtml}
+        </div>
+      `;
+    }
+
+    let viewParam = '';
+    try { viewParam = new URLSearchParams(location.search).get('view') || ''; } catch (_) {}
+    const isTvMode = ['tv1', 'tv2', 'tv3'].includes(viewParam);
+
+    function renderStage() {
+      if (isTvMode) {
+        document.getElementById('tv-fullscreen').innerHTML = getStageHTML();
+      } else {
+        const mount = document.getElementById('preview-mount');
+        if (mount) mount.innerHTML = getStageHTML();
+        const modeLbl = document.getElementById('lbl-mode');
+        if (modeLbl) modeLbl.textContent = config.mode;
+      }
+    }
+
+    function toggleAutoCalc() {
+      config.autoCalc = document.getElementById('cfg-auto-calc').checked;
+      document.getElementById('auto-status-badge').textContent = config.autoCalc ? 'ON' : 'OFF';
+      for (const k of ['imsak','syuruq','dhuha']) {
+        document.getElementById('t-' + k).disabled = config.autoCalc;
+      }
+      if (config.autoCalc) {
+        recalcAutoTimes();
+        for (const k of ['imsak','syuruq','dhuha']) {
+          document.getElementById('t-' + k).value = config.times[k];
+        }
+      }
+    }
+
+    function populateForm() {
+      document.getElementById('top-mosque-name').textContent = config.name;
+      document.getElementById('login-mosque-name').textContent = config.name;
+      document.getElementById('cfg-auto-calc').checked = config.autoCalc;
+      document.getElementById('auto-status-badge').textContent = config.autoCalc ? 'ON' : 'OFF';
+      for (const k of ['subuh','dzuhur','ashar','maghrib','isya','imsak','syuruq','dhuha']) {
+        const el = document.getElementById('t-' + k);
+        el.value = config.times[k];
+        el.disabled = config.autoCalc && ['imsak','syuruq','dhuha'].includes(k);
+      }
+      document.getElementById('off-imsak').value = config.offsets.imsak;
+      document.getElementById('off-syuruq').value = config.offsets.syuruq;
+      document.getElementById('off-dhuha').value = config.offsets.dhuha;
+      document.getElementById('dur-iqomah').value = config.iqomahMinutes;
+
+      document.getElementById('cfg-postal').value = config.postal;
+      document.getElementById('cfg-tz').value = config.tz;
+      document.getElementById('cfg-lat').value = config.lat;
+      document.getElementById('cfg-lon').value = config.lon;
+      document.getElementById('cfg-hijri-offset').value = config.hijriOffset;
+
+      document.getElementById('cfg-name').value = config.name;
+      document.getElementById('cfg-address').value = config.address;
+      document.getElementById('cfg-ticker').value = config.ticker;
+      document.getElementById('cfg-timer-title').value = config.customTimer.title || '';
+      document.getElementById('cfg-timer-target').value = config.customTimer.target || '';
+      document.getElementById('cfg-slide-tag').value = config.slide.tag;
+      document.getElementById('cfg-slide-title').value = config.slide.title;
+      document.getElementById('cfg-slide-body').value = config.slide.body;
+
+      document.getElementById('col-bg').value = config.theme.bg;
+      document.getElementById('col-accent').value = config.theme.accent;
+      document.getElementById('col-accent2').value = config.theme.accent2;
+      document.getElementById('col-text').value = config.theme.text;
+      document.getElementById('bg-url').value = config.theme.bgImage && config.theme.bgImage.startsWith('http') ? config.theme.bgImage : '';
+      document.getElementById('login-bg-url').value = config.loginBgImage && config.loginBgImage.startsWith('http') ? config.loginBgImage : '';
+      document.getElementById('bg-alpha').value = config.theme.alpha;
+      document.getElementById('lbl-alpha').textContent = config.theme.alpha;
+      document.getElementById('bg-blur').value = config.theme.blur;
+      document.getElementById('lbl-blur').textContent = config.theme.blur;
+    }
+
+    function saveFromForm() {
+      config.autoCalc = document.getElementById('cfg-auto-calc').checked;
+      for (const k of ['subuh','dzuhur','ashar','maghrib','isya','imsak','syuruq','dhuha']) {
+        config.times[k] = document.getElementById('t-' + k).value;
+      }
+      config.offsets.imsak = Number(document.getElementById('off-imsak').value);
+      config.offsets.syuruq = Number(document.getElementById('off-syuruq').value);
+      config.offsets.dhuha = Number(document.getElementById('off-dhuha').value);
+      config.iqomahMinutes = Number(document.getElementById('dur-iqomah').value) || 10;
+      recalcAutoTimes();
+
+      config.postal = document.getElementById('cfg-postal').value;
+      config.tz = Number(document.getElementById('cfg-tz').value);
+      config.lat = Number(document.getElementById('cfg-lat').value);
+      config.lon = Number(document.getElementById('cfg-lon').value);
+      config.hijriOffset = Number(document.getElementById('cfg-hijri-offset').value) || 0;
+
+      config.name = document.getElementById('cfg-name').value || DEFAULT_CONFIG.name;
+      config.address = document.getElementById('cfg-address').value;
+      config.ticker = document.getElementById('cfg-ticker').value;
+      config.customTimer.title = document.getElementById('cfg-timer-title').value;
+      config.customTimer.target = document.getElementById('cfg-timer-target').value;
+      config.slide.tag = document.getElementById('cfg-slide-tag').value;
+      config.slide.title = document.getElementById('cfg-slide-title').value;
+      config.slide.body = document.getElementById('cfg-slide-body').value;
+
+      config.theme.bg = document.getElementById('col-bg').value;
+      config.theme.accent = document.getElementById('col-accent').value;
+      config.theme.accent2 = document.getElementById('col-accent2').value;
+      config.theme.text = document.getElementById('col-text').value;
+      const urlVal = document.getElementById('bg-url').value.trim();
+      if (urlVal) config.theme.bgImage = urlVal;
+      const loginUrlVal = document.getElementById('login-bg-url').value.trim();
+      if (loginUrlVal) config.loginBgImage = loginUrlVal;
+      config.theme.alpha = Number(document.getElementById('bg-alpha').value);
+      config.theme.blur = Number(document.getElementById('bg-blur').value);
+
+      applyThemeVars();
+      applyLoginBackground();
+      persistConfig();
+      populateForm();
+      renderStage();
+      document.getElementById('lbl-sync-info').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
+      showToast('Pengaturan disimpan & disinkronkan');
+    }
+
+    function setMode(mode) {
+      config.mode = mode;
+      persistConfig();
+      renderStage();
+      showToast('Mode diubah ke ' + mode);
+    }
+
+    function applyRegionPreset() {
+      const r = PRESET_REGIONS[document.getElementById('region-preset').value];
+      if (!r) return;
+      document.getElementById('cfg-postal').value = r.postal;
+      document.getElementById('cfg-lat').value = r.lat;
+      document.getElementById('cfg-lon').value = r.lon;
+      document.getElementById('cfg-tz').value = r.tz;
+    }
+
+    function calculateByCoords() {
+      const tz = Number(document.getElementById('cfg-tz').value) || 7;
+      const lon = Number(document.getElementById('cfg-lon').value) || 110.16;
+      const shift = Math.round((tz * 15 - lon) * 4) - 4;
+      config.times.subuh = addMinutes('04:10', shift);
+      config.times.dzuhur = addMinutes('11:45', shift);
+      config.times.ashar = addMinutes('15:08', shift);
+      config.times.maghrib = addMinutes('17:58', shift);
+      config.times.isya = addMinutes('19:11', shift);
+      recalcAutoTimes();
+      persistConfig();
+      populateForm();
+      renderStage();
+      document.getElementById('lbl-sync-info').textContent = 'Jadwal wilayah diterapkan';
+      showToast('Jadwal wilayah berhasil dihitung & diterapkan');
+    }
+
+    function applyPreset(name) {
+      const p = PRESET_THEMES[name];
+      if (!p) return;
+      config.theme = { ...config.theme, ...p };
+      applyThemeVars(); persistConfig(); populateForm(); renderStage();
+      showToast('Tema "' + name + '" diterapkan');
+    }
+
+    function clearBgPhoto() {
+      config.theme.bgImage = '';
+      document.getElementById('bg-url').value = '';
+      applyThemeVars(); persistConfig(); renderStage();
+      showToast('Foto background TV dihapus');
+    }
+
+    function exportConfig() {
+      try {
+        const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'masjid-tv-config-v7.json';
+        a.click();
+        showToast('Backup JSON berhasil diunduh');
+      } catch (_) {
+        showToast('Gagal mengunduh JSON');
+      }
+    }
+
+    function resetDefault() {
+      config = clone(DEFAULT_CONFIG);
+      applyThemeVars(); applyLoginBackground(); persistConfig(); populateForm(); renderStage();
+      showToast('Pengaturan dikembalikan ke default');
+    }
+
+    function openTvWindow(id) {
+      try {
+        const base = location.href.split('?')[0];
+        window.open(`${base}?view=${id}`, `masjid_${id}`, 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+        showToast('Membuka jendela ' + id.toUpperCase());
+      } catch (_) {
+        showToast('Buka tab baru dengan parameter ?view=' + id);
+      }
+    }
+
+    function logoutAdmin() {
+      safeRemove(SESSION_KEY);
+      document.getElementById('control-deck').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      applyLoginBackground();
+      showToast('Berhasil keluar dari panel kontrol');
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('bg-alpha').addEventListener('input', (e) => { document.getElementById('lbl-alpha').textContent = e.target.value; });
+    document.getElementById('bg-blur').addEventListener('input', (e) => { document.getElementById('lbl-blur').textContent = e.target.value; });
+
+    function bindImageUpload(inputId, onDataUrl) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => onDataUrl(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindImageUpload('bg-file', (dataUrl) => {
+      config.theme.bgImage = dataUrl;
+      applyThemeVars(); persistConfig(); renderStage();
+      showToast('Foto background TV berhasil dipasang');
+    });
+    bindImageUpload('login-bg-file', (dataUrl) => {
+      config.loginBgImage = dataUrl;
+      applyLoginBackground(); persistConfig();
+      showToast('Foto background login berhasil dipasang');
+    });
+    bindImageUpload('login-bg-file-inline', (dataUrl) => {
+      config.loginBgImage = dataUrl;
+      applyLoginBackground(); persistConfig();
+      showToast('Foto background login berhasil dipasang');
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      if (u === 'admin' && p === 'admin') {
+        if (document.getElementById('login-remember').checked) safeSet(SESSION_KEY, '1');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('control-deck').classList.remove('hidden');
+        populateForm(); renderStage();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    // Init
+    applyThemeVars();
+    applyLoginBackground();
+    if (isTvMode) {
+      document.body.classList.add('mode-tv');
+      document.getElementById('tv-fullscreen').classList.remove('hidden');
+      renderStage();
+    } else {
+      if (safeGet(SESSION_KEY) === '1') {
+        document.getElementById('control-deck').classList.remove('hidden');
+        populateForm(); renderStage();
+      } else {
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
+    }
+    setInterval(renderStage, 1000);
+  </script>
+</body>
+</html>
