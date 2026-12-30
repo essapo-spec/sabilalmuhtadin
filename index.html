@@ -384,7 +384,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3.5% 9% 3.5% 6%;
+      padding: 3.5% 15% 3.5% 6%;
       overflow: hidden;
     }
 
@@ -451,13 +451,13 @@
       letter-spacing: 0.4px;
     }
 
-    /* Layer 3: Floating Analog Clock overlapping right edge of prayer panel */
+    /* Layer 3: Floating Analog Clock overlaying the right edge of prayer panel */
     .tv-analog-clock-wrap {
       position: absolute;
-      left: 20.5%;
+      left: 24.8%;
       top: 49.5%;
       transform: translateY(-50%);
-      width: 21.5%;
+      width: 20.5%;
       aspect-ratio: 1 / 1;
       z-index: 6;
       filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.25));
@@ -524,8 +524,8 @@
     /* Optional Center/Right Card for Pengumuman / Timer HDMI roles */
     .tv-role-card {
       position: absolute;
-      left: 44%;
-      right: 3%;
+      left: 47.5%;
+      right: 2.5%;
       top: 22%;
       bottom: 22%;
       z-index: 4;
@@ -570,7 +570,7 @@
     /* ================= CAROUSEL (SMOOTH LIGHTWEIGHT CROSSFADE) ================= */
     .tv-carousel-wrap {
       position: absolute;
-      left: 44%;
+      left: 47.5%;
       right: 2.5%;
       top: 19.5%;
       bottom: 20.5%;
@@ -1292,8 +1292,6 @@
           <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
           ${ticks}
           ${nums}
-          <text x="100" y="132" text-anchor="middle" fill="#facc15" font-size="9" font-weight="800" letter-spacing="1.5"></text>
-          <text x="100" y="142" text-anchor="middle" fill="#94a3b8" font-size="6.5" font-weight="600" letter-spacing="0.8"></text>
           <line data-hand="hour" x1="100" y1="108" x2="100" y2="56" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
           <line data-hand="min" x1="100" y1="112" x2="100" y2="36" stroke="#e2e8f0" stroke-width="4.2" stroke-linecap="round"/>
           <line data-hand="sec" x1="100" y1="118" x2="100" y2="24" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
