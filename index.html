@@ -363,6 +363,76 @@
     .role-pengumuman .tv-slide-title { font-size: clamp(1.25rem, 2.9vw, 3.1rem); }
     .tv-slide-body { font-size: clamp(0.68rem, 1.25vw, 1.38rem); line-height: 1.48; color: var(--text); }
     .role-pengumuman .tv-slide-body { font-size: clamp(0.9rem, 1.65vw, 1.85rem); }
+    /* ================= IMAGE CAROUSEL ================= */
+    .tv-carousel-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 32, 39, 0.74);
+    }
+    .tv-carousel-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .tv-carousel-slide.active {
+      opacity: 1;
+      z-index: 1;
+    }
+    .tv-carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .tv-carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      transition: 0.3s;
+    }
+    .tv-carousel-dot.active {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+    .carousel-thumb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .carousel-thumb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(6, 16, 20, 0.75);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 8px;
+    }
+    .carousel-thumb-item img {
+      width: 56px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
 
     .tv-next-box {
       background: rgba(15, 32, 39, 0.8);
@@ -693,10 +763,21 @@
         <!-- TAB 4: KONTEN & TIMER -->
         <div class="panel" id="tab-konten">
           <div class="card">
-            <h3>Identitas Masjid</h3>
-            <div class="field"><label>Nama Masjid</label><input type="text" id="cfg-name" /></div>
-            <div class="field"><label>Alamat / Subjudul</label><input type="text" id="cfg-address" /></div>
-            <div class="field"><label>Running Text Bawah</label><textarea id="cfg-ticker" rows="2"></textarea></div>
+            <h3>Slide Gambar Pengumuman (Carousel)</h3>
+            <div class="field">
+              <label>Durasi Per Slide (detik)</label>
+              <input type="number" id="cfg-carousel-interval" min="2" max="60" value="6" />
+            </div>
+            <div class="field">
+              <label>Upload Gambar Slide (bisa pilih banyak)</label>
+              <input type="file" id="carousel-file-input" accept="image/*" multiple />
+            </div>
+            <div class="row-2" style="margin-bottom:10px;">
+              <input type="text" id="carousel-url-input" placeholder="Atau URL gambar..." style="background:rgba(6,16,20,0.94);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:8px;font-size:0.8rem;" />
+              <button class="btn btn-sm" onclick="addCarouselFromUrl()">+ Tambah URL</button>
+            </div>
+            <div class="carousel-thumb-list" id="carousel-thumb-list"></div>
+            <button class="btn btn-primary btn-block" onclick="saveFromForm()">Simpan &amp; Sinkronkan</button>
           </div>
 
           <div class="card">
@@ -900,6 +981,10 @@
         title: 'Selamat Datang di Masjid Besar Sabilal Muhtadin Wates',
         body: 'Mohon menonaktifkan atau menyetel senyap telepon genggam saat memasuki ruang sholat. Luruskan dan rapatkan shaf.'
       },
+      carousel: {
+        intervalSec: 6,
+        images: []
+      },
       ticker: 'Selamat datang di Masjid Besar Sabilal Muhtadin Wates • Luruskan dan rapatkan shaf • Jagalah kebersihan dan kekhusyukan ibadah.',
       customTimer: { title: 'Kajian Rutin Ahad Pagi', target: '' },
       theme: { bg: '#071318', accent: '#d4af37', accent2: '#10b981', text: '#f3f7f8', bgImage: '', alpha: 62, blur: 0 }
@@ -945,25 +1030,26 @@
       };
     }
 
-    function loadConfig() {
-      try {
-        const raw = safeGet(STORAGE_KEY);
-        if (!raw) return clone(DEFAULT_CONFIG);
-        const parsed = JSON.parse(raw);
-        return {
-          ...clone(DEFAULT_CONFIG),
-          ...parsed,
-          offsets: { ...DEFAULT_CONFIG.offsets, ...(parsed.offsets || {}) },
-          times: { ...DEFAULT_CONFIG.times, ...(parsed.times || {}) },
-          outputs: { ...DEFAULT_CONFIG.outputs, ...(parsed.outputs || {}) },
-          slide: { ...DEFAULT_CONFIG.slide, ...(parsed.slide || {}) },
-          customTimer: { ...DEFAULT_CONFIG.customTimer, ...(parsed.customTimer || {}) },
-          theme: { ...DEFAULT_CONFIG.theme, ...(parsed.theme || {}) }
-        };
-      } catch (_) {
-        return clone(DEFAULT_CONFIG);
-      }
-    }
+function loadConfig() {
+  try {
+    const raw = safeGet(STORAGE_KEY);
+    if (!raw) return clone(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    return {
+      ...clone(DEFAULT_CONFIG),
+      ...parsed,
+      offsets: { ...DEFAULT_CONFIG.offsets, ...(parsed.offsets || {}) },
+      times: { ...DEFAULT_CONFIG.times, ...(parsed.times || {}) },
+      outputs: { ...DEFAULT_CONFIG.outputs, ...(parsed.outputs || {}) },
+      slide: { ...DEFAULT_CONFIG.slide, ...(parsed.slide || {}) },
+      carousel: { ...DEFAULT_CONFIG.carousel, ...(parsed.carousel || {}) },
+      customTimer: { ...DEFAULT_CONFIG.customTimer, ...(parsed.customTimer || {}) },
+      theme: { ...DEFAULT_CONFIG.theme, ...(parsed.theme || {}) }
+    };
+  } catch (_) {
+    return clone(DEFAULT_CONFIG);
+  }
+}
 
     function persistConfig() {
       safeSet(STORAGE_KEY, JSON.stringify(config));
@@ -1057,15 +1143,22 @@
       ];
 
       let middleHtml = '';
-      if (role === 'pengumuman') {
+if (role === 'pengumuman') {
         middleHtml = `
           <div class="tv-middle role-pengumuman">
-            <div class="tv-slide-box">
-              <div class="tv-slide-tag">${escapeHtml(config.slide.tag)}</div>
-              <div class="tv-slide-title">${escapeHtml(config.slide.title)}</div>
-              <div class="tv-slide-body">${escapeHtml(config.slide.body)}</div>
+            ${buildCarouselHtml()}
+          </div>`;
+      } else if (role === 'timer') {
+        ...
+      } else {
+        middleHtml = `
+          <div class="tv-middle role-utama">
+            ${buildCarouselHtml()}
+            <div class="tv-next-box">
+              ...
             </div>
           </div>`;
+      
       } else if (role === 'timer') {
         middleHtml = `
           <div class="tv-middle role-timer">
